@@ -1,2 +1,4 @@
 node_modules/
 .env
+# Données de modération (avertissements, notes) : infos privées sur les membres
+data/
