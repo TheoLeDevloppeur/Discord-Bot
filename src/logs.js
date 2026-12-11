@@ -11,7 +11,8 @@ export const LOGS = {
   vocal: { actif: true, description: 'Connexion, déconnexion et changement de salon vocal' },
   vocalDetails: { actif: true, description: 'Micro ou casque coupé, partage d\'écran, caméra' },
   commandes: { actif: true, description: 'Commandes du bot utilisées' },
-  moderation: { actif: true, description: 'Avertissements et notes du staff (/warn, /unwarn, /note, /unnote)' },
+  moderation: { actif: true, description: 'Actions du staff avec le bot (/warn, /unwarn, /note, /unnote, /clear, /lock, /unlock)' },
+  automod: { actif: true, description: 'Messages supprimés par l\'auto-modération (règle enfreinte, contenu, sanction)' },
   audit: {
     actif: true,
     description: 'Journal d\'audit, avec qui l\'a fait : rôles, pseudos, exclusions, bans, expulsions, salons, permissions, invitations, épingles…',
@@ -26,7 +27,16 @@ export const COULEURS = {
   gris: 0x8b8d98,
 };
 
-export const nouveauLog = (titre, couleur) => new EmbedBuilder().setTitle(titre).setColor(couleur).setTimestamp();
+// Messages supprimés par le bot lui-même (auto-modération) : ils ont déjà leur propre log,
+// on ne les remet pas dans "Message supprimé".
+const suppressionsIgnorees = new Set();
+export function ignorerSuppression(id) {
+  suppressionsIgnorees.add(id);
+  setTimeout(() => suppressionsIgnorees.delete(id), 60_000).unref?.();
+}
+export const suppressionIgnoree = (id) => suppressionsIgnorees.delete(id);
+
+export const nouveauLog =(titre, couleur) => new EmbedBuilder().setTitle(titre).setColor(couleur).setTimestamp();
 
 // Envoie un log dans le salon LOGS_CHANNEL_ID (si ce type de log est actif)
 export async function envoyerLog(guild, type, embed, fichiers = []) {

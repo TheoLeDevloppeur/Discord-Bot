@@ -1,5 +1,5 @@
 import { AttachmentBuilder, Events } from 'discord.js';
-import { COULEURS, couper, decrireUtilisateur, duree, envoyerLog, horodatage, nouveauLog } from './logs.js';
+import { COULEURS, couper, decrireUtilisateur, duree, envoyerLog, horodatage, nouveauLog, suppressionIgnoree } from './logs.js';
 import { gererAudit } from './logsAudit.js';
 import { definirInvitation } from './stockage.js';
 
@@ -106,7 +106,7 @@ export function brancherLogs(client, { contenuActif }) {
 
   // ─── Messages ───
   ecouter(client, Events.MessageDelete, async (message) => {
-    if (!message.guild || estSalonLogs(message.channelId)) return;
+    if (!message.guild || estSalonLogs(message.channelId) || suppressionIgnoree(message.id)) return;
     const log = nouveauLog('🗑️ Message supprimé', COULEURS.rouge);
     if (message.partial) {
       log

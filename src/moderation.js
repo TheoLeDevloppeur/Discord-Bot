@@ -1,4 +1,6 @@
-import { couper } from './logs.js';
+import { EmbedBuilder } from 'discord.js';
+import { COULEURS, couper, decrireUtilisateur, envoyerLog, nouveauLog } from './logs.js';
+import { ajouterAvertissement } from './stockage.js';
 
 // Les parties du règlement (choix de l'option "règle" de /warn)
 export const REGLES = {
@@ -30,6 +32,53 @@ export function peutModerer(auteur, cible) {
 }
 
 export const ordinal = (n) => `${n}${n === 1 ? 'er' : 'e'}`;
+
+// Donne un avertissement : enregistrement, exclusion automatique selon les paliers, MP au membre, log.
+// Utilisé par /warn (par = le modérateur) et par l'auto-modération (par = le bot, auto = true).
+export async function avertir({ cible, raison, regle, par, auto = false }) {
+  const { guild } = cible;
+  const { avertissement, total } = ajouterAvertissement(guild.id, cible.id, { raison, regle, parId: par.id });
+
+  // Sanction automatique (exclusion temporaire) si un palier est atteint
+  const palier = sanctionPour(total);
+  let sanction = null;
+  if (palier) {
+    try {
+      await cible.timeout(palier.duree, `${ordinal(total)} avertissement : ${raison}`);
+      sanction = `Exclu ${palier.texte}`;
+    } catch (erreur) {
+      sanction = `⚠️ Exclusion de ${palier.texte} impossible (${erreur.message})`;
+    }
+  }
+
+  // MP au membre (sans dire qui l'a averti)
+  const suite = prochaineSanction(total);
+  const mp = new EmbedBuilder()
+    .setTitle(`Avertissement sur ${guild.name}`)
+    .setColor(COULEURS.orange)
+    .setDescription(auto ? 'Tu as reçu un avertissement automatique.' : 'Tu as reçu un avertissement de l\'équipe de modération.')
+    .addFields({ name: 'Raison', value: raison });
+  if (regle) mp.addFields({ name: 'Règle concernée', value: REGLES[regle], inline: true });
+  mp.addFields({ name: 'Avertissements', value: `${total}`, inline: true });
+  if (sanction?.startsWith('Exclu')) mp.addFields({ name: 'Sanction', value: `Tu es exclu(e) temporairement pendant **${palier.texte}**.` });
+  mp.addFields({ name: 'À savoir', value: `Au ${ordinal(suite.avertissements)} avertissement : exclusion de ${suite.texte}.` });
+  mp.setFooter({ text: 'Relis le règlement du serveur pour éviter d\'autres sanctions.' });
+  const mpEnvoye = await cible.send({ embeds: [mp] }).then(() => true).catch(() => false);
+
+  // Log pour le staff
+  const log = nouveauLog(auto ? '⚠️ Avertissement automatique' : '⚠️ Avertissement', COULEURS.orange).addFields(
+    { name: 'Membre', value: decrireUtilisateur(cible.user), inline: true },
+    { name: 'Par', value: auto ? 'Auto-modération' : decrireUtilisateur(par), inline: true },
+    { name: 'Total', value: `${total}`, inline: true },
+    { name: 'Raison', value: raison },
+  );
+  if (regle) log.addFields({ name: 'Règle', value: REGLES[regle], inline: true });
+  if (sanction) log.addFields({ name: 'Sanction automatique', value: sanction, inline: true });
+  log.setFooter({ text: `Avertissement #${avertissement.id} · Membre ${cible.id}` });
+  await envoyerLog(guild, 'moderation', log);
+
+  return { avertissement, total, sanction, mpEnvoye };
+}
 
 // Liste lisible pour /fiche et l'autocomplétion
 export function ligneAvertissement(a) {

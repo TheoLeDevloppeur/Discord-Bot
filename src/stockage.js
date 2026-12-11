@@ -75,3 +75,18 @@ export function definirInvitation(guildId, userId, invitation) {
   dossier(guildId, userId).invitation = invitation;
   sauvegarder();
 }
+
+// ─── Salons verrouillés (/lock) : permissions d'avant, pour tout remettre comme avant au /unlock ───
+export const lireVerrou = (salonId) => donnees.verrous?.[salonId] ?? null;
+export const tousLesVerrous = () => Object.entries(donnees.verrous ?? {});
+
+export function enregistrerVerrou(salonId, verrou) {
+  (donnees.verrous ??= {})[salonId] = verrou;
+  sauvegarder();
+}
+
+export function retirerVerrou(salonId) {
+  if (!donnees.verrous?.[salonId]) return;
+  delete donnees.verrous[salonId];
+  sauvegarder();
+}

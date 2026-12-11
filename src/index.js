@@ -8,7 +8,9 @@ import { ID_BOUTON_BUG, ID_FORMULAIRE_BUG, gererBoutonBug, gererFormulaireBug } 
 import { PREFIXE_SUIVI, gererSuiviBug } from './suiviBug.js';
 import { brancherLogs, logCommande } from './logsEvenements.js';
 import { PREFIXE_ANNONCE, estFormulaireAnnonce, gererBoutonAnnonce, gererFormulaireAnnonce } from './annonce.js';
-
+import { brancherVerrous } from './verrou.js';
+import { brancherAutomod } from './automod.js';
+import { PREFIXE_NOTIF, gererBoutonNotification } from './notifications.js';
 // "Message Content Intent" doit être activé dans le portail développeur (Bot → Privileged Gateway Intents)
 // pour lire le texte des messages. On vérifie avant de se connecter : s'il est désactivé,
 // le bot démarre quand même, mais les logs de messages n'ont pas leur texte.
@@ -37,7 +39,10 @@ const client = new Client({
 });
 client.contenuMessagesActif = contenuActif;
 const commandes = await loadCommands();
+client.commandes = commandes; // utilisé par /aide
 brancherLogs(client, { contenuActif });
+brancherVerrous(client);
+brancherAutomod(client, { contenuActif });
 
 client.once(Events.ClientReady, async (c) => {
   console.log(`✅ Connecté en tant que ${c.user.tag}`);
@@ -106,6 +111,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
     action = gererFormulaireAnnonce;
   } else if (interaction.isButton() && interaction.customId.startsWith(PREFIXE_ANNONCE)) {
     action = gererBoutonAnnonce;
+  } else if (interaction.isButton() && interaction.customId.startsWith(PREFIXE_NOTIF)) {
+    action = gererBoutonNotification;
   } else if (interaction.isChatInputCommand()) {
     action = commandes.get(interaction.commandName)?.execute;
     logCommande(interaction).catch((e) => console.error('Log de commande :', e.message));
