@@ -90,9 +90,12 @@ export async function gererBoutonNotification(interaction) {
 
   const membre = interaction.member;
   const avait = membre.roles.cache.has(role.id);
+  // roles.add / roles.remove renvoient le membre À JOUR (l'objet "membre" garde ses anciens rôles)
+  let membreAJour;
   try {
-    if (avait) await membre.roles.remove(role, 'Notifications : désinscription');
-    else await membre.roles.add(role, 'Notifications : inscription');
+    membreAJour = avait
+      ? await membre.roles.remove(role, 'Notifications : désinscription')
+      : await membre.roles.add(role, 'Notifications : inscription');
   } catch (erreur) {
     console.error(`Notifications : rôle "${role.name}" non modifié pour ${membre.user.tag} :`, erreur.message);
     return repondre('❌ Je n\'ai pas pu changer tes notifications. Préviens un Modérateur.');
@@ -101,5 +104,5 @@ export async function gererBoutonNotification(interaction) {
   const message = avait
     ? `🔕 Tu ne recevras plus les notifications **${notif.label}**.`
     : `${notif.emoji} Tu recevras les notifications **${notif.label}**.`;
-  return repondre(`${message}\n${resume(membre)}`);
+  return repondre(`${message}\n${resume(membreAJour)}`);
 }

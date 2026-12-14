@@ -11,7 +11,11 @@ export const LOGS = {
   vocal: { actif: true, description: 'Connexion, déconnexion et changement de salon vocal' },
   vocalDetails: { actif: true, description: 'Micro ou casque coupé, partage d\'écran, caméra' },
   commandes: { actif: true, description: 'Commandes du bot utilisées' },
-  moderation: { actif: true, description: 'Actions du staff avec le bot (/warn, /unwarn, /note, /unnote, /clear, /lock, /unlock)' },
+  moderation: {
+    actif: true,
+    description: 'Actions du staff avec le bot (/warn, /note, /clear, /lock, /xp, candidatures Testeur, giveaways, sondages…)',
+  },
+  tickets: { actif: true, description: 'Tickets ouverts et fermés (avec la transcription de la conversation)' },
   automod: { actif: true, description: 'Messages supprimés par l\'auto-modération (règle enfreinte, contenu, sanction)' },
   audit: {
     actif: true,

@@ -33,16 +33,26 @@ function ajusterTexte(ctx, texte, largeurMax, tailleMax, police) {
 
 /**
  * Génère une carte personnalisée à partir d'un modèle.
- * @param {{ fond: string, avatar: string | Buffer, pseudo: string, numero?: number, badge?: string }} options
- *   fond : nom du fichier dans assets/ ; numero : remplace "#0001" ; badge : remplace le badge jaune
+ * @param {{ fond: string, avatar: string | Buffer, pseudo: string, numero?: number, numeroTexte?: string,
+ *           badge?: string, gauche?: (ctx) => void | Promise<void> }} options
+ *   fond : nom du fichier dans assets/ ; numero : remplace "#0001" (ou numeroTexte : texte libre, ex. "NIV.12") ;
+ *   badge : remplace le badge jaune ; gauche : redessine la partie gauche de l'image
  *   (numero et badge laissés tels quels sur l'image si absents)
  * @returns {Promise<Buffer>} image PNG
  */
-export async function creerCarte({ fond, avatar, pseudo, numero, badge }) {
+export async function creerCarte({ fond, avatar, pseudo, numero, numeroTexte, badge, gauche }) {
   const modele = await chargerFond(fond);
   const canvas = createCanvas(modele.width, modele.height);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(modele, 0, 0);
+
+  // Partie gauche redessinée (cartes de niveau) : gauche(ctx) dessine par-dessus le modèle
+  if (gauche) {
+    ctx.save();
+    await gauche(ctx);
+    ctx.restore();
+  }
+  if (numero !== undefined) numeroTexte ??= `#${String(numero).padStart(4, '0')}`;
 
   // On se place dans le repère de la carte (centre + rotation)
   ctx.save();
@@ -50,13 +60,13 @@ export async function creerCarte({ fond, avatar, pseudo, numero, badge }) {
   ctx.rotate(CARTE.angle);
 
   // 1. Numéro en haut à gauche de la carte
-  if (numero !== undefined) {
+  if (numeroTexte) {
     ctx.fillStyle = COULEURS.fondCarte;
-    ctx.fillRect(-132, -198, 90, 28);
+    ctx.fillRect(-132, -198, 110, 28);
     ctx.fillStyle = COULEURS.texte;
     ctx.font = '17px Consolas, "Courier New", monospace';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`#${String(numero).padStart(4, '0')}`, -128, -184);
+    ctx.fillText(numeroTexte, -128, -184);
   }
 
   // 1 bis. Badge jaune en haut à droite (ex. "FONDATEUR" → "MEMBRE")

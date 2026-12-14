@@ -11,6 +11,12 @@ import { PREFIXE_ANNONCE, estFormulaireAnnonce, gererBoutonAnnonce, gererFormula
 import { brancherVerrous } from './verrou.js';
 import { brancherAutomod } from './automod.js';
 import { PREFIXE_NOTIF, gererBoutonNotification } from './notifications.js';
+import { PREFIXE_TESTEUR, gererTesteur } from './testeur.js';
+import { PREFIXE_SUGG, brancherSuggestions, gererSuggestion } from './suggestions.js';
+import { brancherNiveaux } from './niveaux.js';
+import { PREFIXE_GIVEAWAY, brancherGiveaways, gererBoutonGiveaway } from './giveaway.js';
+import { PREFIXE_TICKET, brancherTickets, gererTicket } from './tickets.js';
+import { brancherStats } from './stats.js';
 // "Message Content Intent" doit être activé dans le portail développeur (Bot → Privileged Gateway Intents)
 // pour lire le texte des messages. On vérifie avant de se connecter : s'il est désactivé,
 // le bot démarre quand même, mais les logs de messages n'ont pas leur texte.
@@ -43,6 +49,11 @@ client.commandes = commandes; // utilisé par /aide
 brancherLogs(client, { contenuActif });
 brancherVerrous(client);
 brancherAutomod(client, { contenuActif });
+brancherSuggestions(client);
+brancherNiveaux(client);
+brancherGiveaways(client);
+brancherTickets(client);
+brancherStats(client);
 
 client.once(Events.ClientReady, async (c) => {
   console.log(`✅ Connecté en tant que ${c.user.tag}`);
@@ -113,6 +124,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
     action = gererBoutonAnnonce;
   } else if (interaction.isButton() && interaction.customId.startsWith(PREFIXE_NOTIF)) {
     action = gererBoutonNotification;
+  } else if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith(PREFIXE_TESTEUR)) {
+    action = gererTesteur;
+  } else if ((interaction.isButton() || interaction.isStringSelectMenu()) && interaction.customId.startsWith(PREFIXE_SUGG)) {
+    action = gererSuggestion;
+  } else if (interaction.isButton() && interaction.customId.startsWith(PREFIXE_GIVEAWAY)) {
+    action = gererBoutonGiveaway;
+  } else if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith(PREFIXE_TICKET)) {
+    action = gererTicket;
   } else if (interaction.isChatInputCommand()) {
     action = commandes.get(interaction.commandName)?.execute;
     logCommande(interaction).catch((e) => console.error('Log de commande :', e.message));

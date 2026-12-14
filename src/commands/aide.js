@@ -3,10 +3,13 @@ import { COULEURS } from '../logs.js';
 
 // Catégorie de chaque commande (une nouvelle commande non listée ici va dans "Autres")
 const CATEGORIES = [
-  { nom: '💬 Général', commandes: ['aide', 'ping', 'bonjour'] },
-  { nom: '🛡️ Modération', commandes: ['warn', 'unwarn', 'note', 'unnote', 'fiche', 'clear', 'lock', 'unlock'] },
-  { nom: '📣 Communication', commandes: ['annonce'] },
-  { nom: '⚙️ Configuration', commandes: ['reglement', 'panneau-bug', 'panneau-notifications', 'logs', 'test-bienvenue', 'test-boost'] },
+  { nom: '💬 Général', commandes: ['aide', 'niveau', 'classement', 'ping', 'bonjour'] },
+  { nom: '🛡️ Modération', commandes: ['warn', 'unwarn', 'note', 'unnote', 'fiche', 'clear', 'lock', 'unlock', 'xp', 'ticket'] },
+  { nom: '📣 Communication', commandes: ['annonce', 'giveaway', 'sondage'] },
+  {
+    nom: '⚙️ Configuration',
+    commandes: ['installer', 'reglement', 'panneau-bug', 'panneau-notifications', 'logs', 'test-bienvenue', 'test-boost'],
+  },
 ];
 
 export const data = new SlashCommandBuilder().setName('aide').setDescription('Liste des commandes du bot que tu peux utiliser');

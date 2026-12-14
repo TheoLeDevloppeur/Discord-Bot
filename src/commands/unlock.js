@@ -19,6 +19,6 @@ export async function execute(interaction) {
   await interaction.editReply(
     etaitVerrouille
       ? `🔓 ${salon} est déverrouillé : les permissions sont revenues comme avant.`
-      : `🔓 ${salon} n'avait pas été verrouillé avec \`/lock\` : j'ai juste redonné le droit d'écrire à @everyone.`,
+      : `❌ ${salon} n'a pas été verrouillé avec \`/lock\` : je n'ai rien changé.\n-# Si ce salon est fermé exprès (annonces, règlement…), c'est normal. Sinon, modifie ses permissions à la main.`,
   );
 }
